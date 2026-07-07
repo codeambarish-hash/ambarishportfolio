@@ -13,27 +13,38 @@ import {
   User,
   MessageSquare,
   Building2,
+  AlertCircle,
 } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { Reveal } from './Reveal';
 import { contact } from './data';
+import { supabase } from '@/lib/supabase';
 
-type Status = 'idle' | 'submitting' | 'success';
+type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 export function Contact() {
   const [status, setStatus] = useState<Status>('idle');
   const [form, setForm] = useState({ name: '', email: '', message: '' });
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) return;
     setStatus('submitting');
-    // Simulated submit
-    setTimeout(() => {
+    try {
+      const { error } = await supabase.from('contact_messages').insert({
+        name: form.name,
+        email: form.email,
+        message: form.message,
+      });
+      if (error) throw error;
       setStatus('success');
       setForm({ name: '', email: '', message: '' });
       setTimeout(() => setStatus('idle'), 3500);
-    }, 1200);
+    } catch (err) {
+      console.error('Contact form error:', err);
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 4000);
+    }
   };
 
   return (
@@ -242,6 +253,17 @@ export function Contact() {
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         Message sent!
+                      </motion.span>
+                    ) : status === 'error' ? (
+                      <motion.span
+                        key="error"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        className="flex items-center gap-2"
+                      >
+                        <AlertCircle className="h-4 w-4" />
+                        Failed — try again
                       </motion.span>
                     ) : status === 'submitting' ? (
                       <motion.span
