@@ -9,6 +9,7 @@ import { ScrollProgress } from '@/components/portfolio/ScrollProgress';
 import { Navbar } from '@/components/portfolio/Navbar';
 import { Footer } from '@/components/portfolio/Footer';
 import { PageTransition } from '@/components/portfolio/PageTransition';
+import { ResumeModal } from '@/components/portfolio/ResumeModal';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -88,6 +89,7 @@ export default function RootLayout({
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
+        <ResumeModal />
       </body>
     </html>
   );

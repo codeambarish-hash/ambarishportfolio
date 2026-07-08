@@ -116,58 +116,109 @@ export const projects: Project[] = [
   },
 ];
 
+export type TimelineStatus = 'completed' | 'in-progress' | 'future' | 'vision';
+
 export interface TimelineItem {
   year: string;
   title: string;
   description: string;
   icon: LucideIcon;
-  highlight?: boolean;
+  status: TimelineStatus;
+  projects?: string[];
+  skills?: string[];
+  goals?: string[];
 }
 
 export const timeline: TimelineItem[] = [
   {
-    year: '2025',
-    title: 'Joined PSNA College of Engineering & Technology',
+    year: '2025 → 2026',
+    title: 'Building the Foundation',
     description:
-      'Began my B.E. journey at PSNA College of Engineering and Technology — laying the foundation in computer science, programming fundamentals, and engineering principles.',
+      'Started my B.E. in Artificial Intelligence & Data Science while strengthening my skills in programming, web development, databases, and AI fundamentals.',
     icon: GraduationCap,
+    status: 'completed',
+    projects: [
+      'Smart Vendor Management System',
+      'ARPIT 2.0 – AI Exam Question Paper Analyzer',
+      'Personal Portfolio Website',
+      'Zisko AI Assistant',
+    ],
+    skills: [
+      'HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS',
+      'Node.js', 'Express.js', 'Python', 'Git & GitHub',
+      'AI Integration', 'OCR', 'Prompt Engineering',
+    ],
   },
   {
-    year: '2025',
-    title: 'Started Programming',
+    year: '2026 → 2027',
+    title: 'Building Intelligent Products',
     description:
-      'Wrote my first lines of C and Python at PSNA — discovering the joy of building logic, structuring data, and solving real problems with code.',
-    icon: Terminal,
-  },
-  {
-    year: '2026',
-    title: 'Learning Web Development',
-    description:
-      'Dived into HTML, CSS, and JavaScript, building responsive interfaces and understanding how the modern web works end-to-end.',
-    icon: Code2,
-  },
-  {
-    year: '2027',
-    title: 'Exploring AI & Machine Learning',
-    description:
-      'Began studying Artificial Intelligence and Machine Learning — from data and models to building intelligent, predictive systems.',
-    icon: Brain,
-  },
-  {
-    year: '2028',
-    title: 'Building Real-World Projects',
-    description:
-      'Shipped complete projects like the Smart Vendor Management System and SARVAM Smart Billing System, applying clean architecture and modern dev workflows.',
+      'Currently building advanced AI products and expanding into cloud, DevOps, and production-grade systems.',
     icon: Rocket,
+    status: 'in-progress',
+    projects: [
+      'AI Resume Analyzer',
+      'AI Interview Preparation Platform',
+      'Smart Campus Assistant',
+      'AI Study Companion',
+      'Multi-Agent AI System',
+      'AI Automation Dashboard',
+      'Voice-enabled AI Assistant',
+      'SaaS AI Products',
+    ],
+    skills: [
+      'Advanced Machine Learning', 'Generative AI', 'LLM Development',
+      'MCP Servers', 'Cloud Computing', 'Docker', 'Kubernetes',
+      'System Design', 'Next.js', 'TypeScript',
+    ],
   },
   {
-    year: '2029',
-    title: 'Graduation & Future: AI Engineer & Full Stack Developer',
+    year: '2027 → 2028',
+    title: 'Industry Experience',
     description:
-      'Completing my degree at PSNA. Aspiring to become a full-fledged AI Engineer and Full Stack Developer, building intelligent products at scale.',
-    icon: Target,
-    highlight: true,
+      'Stepping into the industry with internships, open source contributions, and production-grade AI applications.',
+    icon: Building2,
+    status: 'future',
+    goals: [
+      'Internship in AI/Software Development',
+      'Open Source Contributions',
+      'Production-grade AI Applications',
+      'Scalable Cloud Systems',
+      'Team Leadership',
+      'Full Stack Architecture',
+    ],
   },
+  {
+    year: '2028 → 2029',
+    title: 'Professional Career',
+    description:
+      'Graduating and launching into a professional career as an AI Engineer and Full Stack Developer, building impactful products at scale.',
+    icon: Target,
+    status: 'vision',
+    goals: [
+      'AI Engineer',
+      'Full Stack Developer',
+      'SaaS Founder',
+      'Open Source Contributor',
+      'Hackathon Winner',
+      'Building impactful AI products used by thousands of users',
+    ],
+  },
+];
+
+export interface Achievement {
+  label: string;
+  value: number;
+  suffix: string;
+  icon: LucideIcon;
+  gradient: string;
+}
+
+export const achievements: Achievement[] = [
+  { label: 'Certifications', value: 5, suffix: '+', icon: GraduationCap, gradient: 'from-emerald-500/20 to-teal-500/5' },
+  { label: 'Projects Completed', value: 4, suffix: '+', icon: Rocket, gradient: 'from-cyan-500/20 to-sky-500/5' },
+  { label: 'GitHub Repositories', value: 5, suffix: '+', icon: Github, gradient: 'from-emerald-500/20 to-green-500/5' },
+  { label: 'Technologies Learned', value: 10, suffix: '+', icon: Cpu, gradient: 'from-amber-500/20 to-orange-500/5' },
 ];
 
 export interface Certificate {
@@ -252,7 +303,9 @@ export const contact = {
   github: 'https://github.com/codeambarish',
   githubLabel: 'github.com/codeambarish',
   linkedin:
-    'https://www.linkedin.com/in/ambarish-sj-3414a2381?utm',
+    'https://www.linkedin.com/in/ambarish-sj-3414a2381',
+  linkedinLabel: 'in/ambarish-sj',
+  resume: '/resume.pdf',
   college: 'PSNA College of Engineering & Technology',
   duration: '2025 — 2029',
 };

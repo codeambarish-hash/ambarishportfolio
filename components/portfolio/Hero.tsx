@@ -1,8 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowRight, Mail, Github, Linkedin, Phone, Terminal } from 'lucide-react';
+import { ArrowRight, Mail, Github, Linkedin, Phone, Terminal, FileText } from 'lucide-react';
 import { AnimeBoy3D } from './AnimeBoy3D';
+import { contact } from './data';
 
 export function Hero() {
   return (
@@ -106,27 +107,44 @@ export function Hero() {
             </span>
             <div className="h-px flex-1 max-w-16 bg-gradient-to-r from-emerald-400/30 to-transparent" />
             <a
-              href="https://github.com/codeambarish"
+              href={contact.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full glass text-emerald-300/70 transition hover:text-emerald-300"
+              className="flex h-9 w-9 items-center justify-center rounded-full glass text-emerald-300/70 transition hover:scale-110 hover:text-emerald-300"
               aria-label="GitHub"
             >
               <Github className="h-4 w-4" />
             </a>
             <a
-              href="https://www.linkedin.com/in/ambarish-sj-3414a2381?utm"
+              href={contact.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full glass text-cyan-300/70 transition hover:text-cyan-300"
+              className="flex h-9 w-9 items-center justify-center rounded-full glass text-cyan-300/70 transition hover:scale-110 hover:text-cyan-300"
               aria-label="LinkedIn"
             >
               <Linkedin className="h-4 w-4" />
             </a>
             <a
-              href="tel:6369167819"
-              className="flex h-9 w-9 items-center justify-center rounded-full glass text-white/70 transition hover:text-white"
-              aria-label="Mobile"
+              href={`mailto:${contact.email}?subject=Portfolio Contact`}
+              className="flex h-9 w-9 items-center justify-center rounded-full glass text-white/70 transition hover:scale-110 hover:text-white"
+              aria-label="Email"
+            >
+              <Mail className="h-4 w-4" />
+            </a>
+            <a
+              href={contact.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('open-resume')); }}
+              className="flex h-9 w-9 items-center justify-center rounded-full glass text-amber-300/70 transition hover:scale-110 hover:text-amber-300"
+              aria-label="Resume"
+            >
+              <FileText className="h-4 w-4" />
+            </a>
+            <a
+              href={`tel:${contact.mobile}`}
+              className="flex h-9 w-9 items-center justify-center rounded-full glass text-white/70 transition hover:scale-110 hover:text-white"
+              aria-label="Phone"
             >
               <Phone className="h-4 w-4" />
             </a>

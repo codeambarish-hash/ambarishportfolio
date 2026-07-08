@@ -1,16 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Code2, Brain, Rocket, GraduationCap } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { Reveal } from './Reveal';
-
-const stats = [
-  { icon: Code2, label: 'Languages', value: '5+', color: 'text-emerald-400' },
-  { icon: Brain, label: 'AI/ML', value: 'Learning', color: 'text-cyan-400' },
-  { icon: Rocket, label: 'Projects', value: '2', color: 'text-teal-400' },
-  { icon: GraduationCap, label: 'Certifications', value: '6+', color: 'text-sky-400' },
-];
+import { Achievements } from './Achievements';
 
 export function About() {
   return (
@@ -62,20 +55,10 @@ export function About() {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-2 gap-4">
-            {stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.1} direction="up">
-                <div className="glass glass-hover glow-border flex h-full flex-col items-center justify-center rounded-2xl p-6 text-center">
-                  <s.icon className={`mb-3 h-6 w-6 ${s.color}`} />
-                  <div className="font-display text-2xl font-bold text-white">
-                    {s.value}
-                  </div>
-                  <div className="mt-1 text-xs uppercase tracking-wide text-white/45">
-                    {s.label}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+          <div className="mt-10">
+            <Reveal direction="up">
+              <Achievements />
+            </Reveal>
           </div>
         </div>
       </div>

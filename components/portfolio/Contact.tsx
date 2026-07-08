@@ -8,43 +8,94 @@ import {
   Linkedin,
   Send,
   CheckCircle2,
-  MapPin,
   Phone,
   User,
   MessageSquare,
   Building2,
   AlertCircle,
+  FileText,
+  Copy,
+  Check,
+  Tag,
 } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { Reveal } from './Reveal';
 import { contact } from './data';
 import { supabase } from '@/lib/supabase';
+import { toast } from '@/hooks/use-toast';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 export function Contact() {
   const [status, setStatus] = useState<Status>('idle');
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [honeypot, setHoneypot] = useState('');
+  const [phoneCopied, setPhoneCopied] = useState(false);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    if (!form.name || !form.email || !form.subject || !form.message) return;
+    if (honeypot) return; // spam bot filled the hidden field
+
+    // Basic email format check
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
+    if (!emailOk) {
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 4000);
+      return;
+    }
+
     setStatus('submitting');
     try {
-      const { error } = await supabase.from('contact_messages').insert({
+      // 1. Persist to database
+      const { error: dbError } = await supabase.from('contact_messages').insert({
         name: form.name,
         email: form.email,
-        message: form.message,
+        message: `Subject: ${form.subject}\n\n${form.message}`,
       });
-      if (error) throw error;
+      if (dbError) throw dbError;
+
+      // 2. Send email via edge function
+      try {
+        const fnUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/send-contact-email`;
+        await fetch(fnUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify(form),
+        });
+      } catch {
+        // Email may fail if Resend isn't configured; the DB insert still succeeded
+        console.warn('Email send failed, but message was stored in database.');
+      }
+
       setStatus('success');
-      setForm({ name: '', email: '', message: '' });
+      setForm({ name: '', email: '', subject: '', message: '' });
       setTimeout(() => setStatus('idle'), 3500);
     } catch (err) {
       console.error('Contact form error:', err);
       setStatus('error');
       setTimeout(() => setStatus('idle'), 4000);
     }
+  };
+
+  const handlePhoneClick = (e: React.MouseEvent) => {
+    // On mobile, let the tel: link work naturally. On desktop, copy to clipboard.
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (!isMobile) {
+      e.preventDefault();
+      navigator.clipboard.writeText(contact.mobileDisplay).then(() => {
+        setPhoneCopied(true);
+        toast({ title: 'Phone number copied successfully.' });
+        setTimeout(() => setPhoneCopied(false), 2000);
+      });
+    }
+  };
+
+  const openResume = () => {
+    window.dispatchEvent(new CustomEvent('open-resume'));
   };
 
   return (
@@ -74,33 +125,32 @@ export function Contact() {
                 </p>
 
                 <div className="mt-8 space-y-3">
+                  {/* Email */}
                   <a
-                    href={`mailto:${contact.email}`}
-                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4"
+                    href={`mailto:${contact.email}?subject=Portfolio Contact`}
+                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4 transition hover:scale-[1.02]"
                   >
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-500/10 text-emerald-300">
                       <Mail className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-white/40">
-                        Email
-                      </div>
-                      <div className="text-sm font-medium text-white/85">
-                        {contact.email}
-                      </div>
+                      <div className="text-xs uppercase tracking-wide text-white/40">Email</div>
+                      <div className="text-sm font-medium text-white/85">{contact.email}</div>
                     </div>
                   </a>
 
+                  {/* Phone — copies on desktop, calls on mobile */}
                   <a
                     href={`tel:${contact.mobile}`}
-                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4"
+                    onClick={handlePhoneClick}
+                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4 transition hover:scale-[1.02]"
                   >
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/30 to-sky-500/10 text-cyan-300">
-                      <Phone className="h-5 w-5" />
+                      {phoneCopied ? <Check className="h-5 w-5" /> : <Phone className="h-5 w-5" />}
                     </div>
                     <div>
                       <div className="text-xs uppercase tracking-wide text-white/40">
-                        Mobile
+                        {phoneCopied ? 'Copied!' : 'Phone'}
                       </div>
                       <div className="text-sm font-medium text-white/85">
                         {contact.mobileDisplay}
@@ -108,52 +158,59 @@ export function Contact() {
                     </div>
                   </a>
 
+                  {/* GitHub */}
                   <a
                     href={contact.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4"
+                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4 transition hover:scale-[1.02]"
                   >
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-green-500/10 text-emerald-300">
                       <Github className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-white/40">
-                        GitHub
-                      </div>
-                      <div className="text-sm font-medium text-white/85">
-                        {contact.githubLabel}
-                      </div>
+                      <div className="text-xs uppercase tracking-wide text-white/40">GitHub</div>
+                      <div className="text-sm font-medium text-white/85">{contact.githubLabel}</div>
                     </div>
                   </a>
 
+                  {/* LinkedIn */}
                   <a
                     href={contact.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4"
+                    className="glass glass-hover flex items-center gap-4 rounded-2xl p-4 transition hover:scale-[1.02]"
                   >
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/30 to-cyan-500/10 text-cyan-300">
                       <Linkedin className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-white/40">
-                        LinkedIn
-                      </div>
-                      <div className="text-sm font-medium text-white/85">
-                        ambarish-sj
-                      </div>
+                      <div className="text-xs uppercase tracking-wide text-white/40">LinkedIn</div>
+                      <div className="text-sm font-medium text-white/85">{contact.linkedinLabel}</div>
                     </div>
                   </a>
 
+                  {/* Resume */}
+                  <button
+                    onClick={openResume}
+                    className="glass glass-hover flex w-full items-center gap-4 rounded-2xl p-4 text-left transition hover:scale-[1.02]"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/30 to-orange-500/10 text-amber-300">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs uppercase tracking-wide text-white/40">Resume</div>
+                      <div className="text-sm font-medium text-white/85">Preview &amp; Download</div>
+                    </div>
+                  </button>
+
+                  {/* Education */}
                   <div className="glass flex items-center gap-4 rounded-2xl p-4">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500/30 to-cyan-500/10 text-teal-300">
                       <Building2 className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-white/40">
-                        Education
-                      </div>
+                      <div className="text-xs uppercase tracking-wide text-white/40">Education</div>
                       <div className="text-sm font-medium text-white/85">
                         {contact.college} · {contact.duration}
                       </div>
@@ -165,18 +222,24 @@ export function Contact() {
                   <div className="mb-3 font-mono text-xs uppercase tracking-widest text-white/35">Follow</div>
                   <div className="flex gap-3">
                     {[
-                      { Icon: Github, href: contact.github, label: 'GitHub' },
-                      { Icon: Linkedin, href: contact.linkedin, label: 'LinkedIn' },
-                      { Icon: Mail, href: `mailto:${contact.email}`, label: 'Email' },
-                      { Icon: Phone, href: `tel:${contact.mobile}`, label: 'Call' },
-                    ].map(({ Icon, href, label }) => (
+                      { Icon: Github, href: contact.github, label: 'GitHub', external: true },
+                      { Icon: Linkedin, href: contact.linkedin, label: 'LinkedIn', external: true },
+                      { Icon: Mail, href: `mailto:${contact.email}?subject=Portfolio Contact`, label: 'Email', external: false },
+                      { Icon: FileText, href: '#', label: 'Resume', external: false, action: openResume },
+                    ].map(({ Icon, href, label, external, action }) => (
                       <a
                         key={label}
                         href={href}
-                        target={href.startsWith('http') ? '_blank' : undefined}
-                        rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener noreferrer' : undefined}
                         aria-label={label}
-                        className="glass glass-hover flex h-12 w-12 items-center justify-center rounded-2xl text-emerald-300/70 transition hover:text-emerald-300"
+                        onClick={(e) => {
+                          if (action) {
+                            e.preventDefault();
+                            action();
+                          }
+                        }}
+                        className="glass glass-hover flex h-12 w-12 items-center justify-center rounded-2xl text-emerald-300/70 transition hover:scale-110 hover:text-emerald-300"
                       >
                         <Icon className="h-5 w-5" />
                       </a>
@@ -195,10 +258,22 @@ export function Contact() {
             >
               <div className="pointer-events-none absolute -right-20 top-1/3 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
 
+              {/* Honeypot — hidden from real users, visible to bots */}
+              <input
+                type="text"
+                name="company"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                aria-hidden="true"
+              />
+
               <div className="relative space-y-5">
                 <Field
                   id="name"
-                  label="Name"
+                  label="Full Name"
                   Icon={User}
                   value={form.name}
                   onChange={(v) => setForm((f) => ({ ...f, name: v }))}
@@ -206,19 +281,24 @@ export function Contact() {
                 />
                 <Field
                   id="email"
-                  label="Email"
+                  label="Email Address"
                   type="email"
                   Icon={Mail}
                   value={form.email}
                   onChange={(v) => setForm((f) => ({ ...f, email: v }))}
                   placeholder="you@example.com"
                 />
+                <Field
+                  id="subject"
+                  label="Subject"
+                  Icon={Tag}
+                  value={form.subject}
+                  onChange={(v) => setForm((f) => ({ ...f, subject: v }))}
+                  placeholder="What's this about?"
+                />
 
                 <div>
-                  <label
-                    htmlFor="message"
-                    className="mb-2 block text-sm font-medium text-white/70"
-                  >
+                  <label htmlFor="message" className="mb-2 block text-sm font-medium text-white/70">
                     Message
                   </label>
                   <div className="glass relative rounded-2xl">
@@ -227,9 +307,7 @@ export function Contact() {
                       id="message"
                       required
                       value={form.message}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, message: e.target.value }))
-                      }
+                      onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                       rows={5}
                       placeholder="Tell me about your project or just say hi..."
                       className="w-full resize-none rounded-2xl bg-transparent px-4 py-3 pl-11 text-sm text-white placeholder:text-white/30 focus:outline-none"
